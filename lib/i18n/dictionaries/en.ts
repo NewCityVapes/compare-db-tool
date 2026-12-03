@@ -66,6 +66,12 @@ const en = {
       "Compare disposable vapes side-by-side across top Canadian brands. Puff count, price, battery life, price-per-puff and more.",
     searchPlaceholder: "Find a comparison, e.g. STLTH vs Vice...",
     popularComparisons: "Popular Comparisons",
+    guideTitle: "How to choose the right disposable vape",
+    guideParagraphs: [
+      "Every comparison on this page is built from the real specs of the disposable vapes we sell in Canada: puff count, e-liquid capacity (mL), battery size, flavour selection, price, and the two numbers most shoppers never see — price per puff and price per mL. A device that costs less up front can easily cost more over its life, and the tables here make that visible at a glance.",
+      "Each head-to-head scores both devices across seven attributes. Higher is better for puff count, capacity, battery and flavours; lower is better for price, price per puff and price per mL. The winner badge marks the better value on each row, and the verdict sums it up — but the best device for you depends on which rows you care about most, so the full table is always shown, not just the verdict.",
+      "Start with the popular comparisons above, or browse all comparisons to find your current device and see what beats it. When you have a winner, it is stocked at New City Vapes with free shipping on orders over $100, shipped across Canada.",
+    ],
     browseAll: "Browse All Comparisons →",
     noResults: (q: string) => `No comparisons found for "${q}".`,
   },

@@ -20,6 +20,7 @@ import {
   formatVendorName,
   buildPageTitle,
   buildMetaDescription,
+  buildAtAGlance,
   compareProducts,
   generateFAQs,
   formatValue,
@@ -136,16 +137,28 @@ export async function generateComparisonMetadata(
     vendor2Slug,
   );
 
+  // The pair's representative products, so the meta description can be
+  // built from the real numbers on the page (puffs, prices, winner)
+  // instead of the same template on every one of the ~1,650 pairs.
+  const allProducts = await fetchAllDisposableProducts();
+  const metaProduct1 = productsForVendorSlug(allProducts, vendor1Slug)[0] ?? null;
+  const metaProduct2 = productsForVendorSlug(allProducts, vendor2Slug)[0] ?? null;
+  const metaResult =
+    metaProduct1 && metaProduct2
+      ? compareProducts(metaProduct1, metaProduct2, vendor1Name, vendor2Name)
+      : null;
+
   const fullTitle = buildPageTitle(vendor1Name, vendor2Name, locale);
-  const title = truncate(fullTitle, 60);
+  const title = truncate(fullTitle, 70);
 
   const fullDesc = buildMetaDescription(
     vendor1Name,
     vendor2Name,
-    undefined,
+    metaResult?.winnerName,
     locale,
+    { p1: metaProduct1, p2: metaProduct2 },
   );
-  const description = truncate(fullDesc, 155);
+  const description = truncate(fullDesc, 160);
 
   const enPath = `https://compare.newcityvapes.com/compare/${canonicalSlug}`;
   const frPath = `https://compare.newcityvapes.com/fr/compare/${canonicalSlug}`;
@@ -162,9 +175,9 @@ export async function generateComparisonMetadata(
       locale: localeTag(locale).replace("-", "_"),
       images: [
         {
-          url: "https://compare.newcityvapes.com/logo.png",
-          width: 300,
-          height: 113,
+          url: `${pageUrl}/opengraph-image`,
+          width: 1200,
+          height: 630,
           alt: `${vendor1Name} vs ${vendor2Name} comparison`,
         },
       ],
@@ -172,7 +185,8 @@ export async function generateComparisonMetadata(
     twitter: {
       title,
       description,
-      card: "summary",
+      card: "summary_large_image",
+      images: [`${pageUrl}/opengraph-image`],
     },
     alternates: {
       canonical: pageUrl,
@@ -324,6 +338,23 @@ export async function ComparisonPageContent({
           {vendor1Name} vs {vendor2Name}
         </h1>
         <h2 className="page-subtitle">{dict.common.comparisonSubtitle}</h2>
+
+        {/* At a glance — unique, data-built summary prose for readers and crawlers */}
+        {(() => {
+          const glance = buildAtAGlance(
+            product1,
+            product2,
+            vendor1Name,
+            vendor2Name,
+            result,
+            locale,
+          );
+          return glance ? (
+            <p className="max-w-3xl mx-auto text-base text-gray-700 leading-relaxed mt-4 px-4">
+              {glance}
+            </p>
+          ) : null;
+        })()}
 
         {/* Product images + buy buttons */}
         <div className="w-full max-w-[2400px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 relative text-center">

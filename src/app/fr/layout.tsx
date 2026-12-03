@@ -121,7 +121,7 @@ export default function FrenchRootLayout({
             SANTÉ CANADA
           </div>
           <div className="announcement-bar shipping-bar">
-            LIVRAISON GRATUITE SUR LES COMMANDES DE 50 $ ET PLUS
+            LIVRAISON GRATUITE SUR LES COMMANDES DE 100 $ ET PLUS
           </div>
         </div>
 

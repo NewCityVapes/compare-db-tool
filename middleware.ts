@@ -8,6 +8,11 @@ import type { NextRequest } from "next/server";
 // segment name confuses its param inference and fails `next build`). This
 // rewrites the same URL shape to a normal, safely-typed API route instead.
 export function middleware(request: NextRequest) {
+  // robots.txt is served by src/app/robots.ts — it must NOT be rewritten to
+  // the IndexNow key route (which 404s it, leaving the site with no robots
+  // rules at all). Only key-shaped filenames belong to IndexNow.
+  if (request.nextUrl.pathname === "/robots.txt") return NextResponse.next();
+
   const match = /^\/([^/]+)\.txt$/.exec(request.nextUrl.pathname);
   if (!match) return NextResponse.next();
 

@@ -8,7 +8,9 @@ function hreflangLinks(enUrl: string, frUrl: string): string {
 
 export async function GET() {
   const allSlugs = await getAllComparisonSlugs();
-  const today = new Date().toISOString().split("T")[0];
+  // No <lastmod> is emitted: the previous build stamped today's date on
+  // every URL, which teaches Google to distrust lastmod entirely. A missing
+  // lastmod is honest; a wrong one is worse than none.
 
   // Sourced from the same valid-vendor-pair set as generateStaticParams and
   // /browse, so nothing is sitemapped without also being reachable via an
@@ -33,13 +35,11 @@ export async function GET() {
   const staticUrls = staticPages.flatMap(({ en, fr, priority, changefreq }) => [
     `<url>
       <loc>${en}</loc>
-      <lastmod>${today}</lastmod>
       <changefreq>${changefreq}</changefreq>
       <priority>${priority}</priority>${hreflangLinks(en, fr)}
     </url>`,
     `<url>
       <loc>${fr}</loc>
-      <lastmod>${today}</lastmod>
       <changefreq>${changefreq}</changefreq>
       <priority>${priority}</priority>${hreflangLinks(en, fr)}
     </url>`,
@@ -51,13 +51,11 @@ export async function GET() {
     return [
       `<url>
       <loc>${en}</loc>
-      <lastmod>${today}</lastmod>
       <changefreq>weekly</changefreq>
       <priority>0.8</priority>${hreflangLinks(en, fr)}
     </url>`,
       `<url>
       <loc>${fr}</loc>
-      <lastmod>${today}</lastmod>
       <changefreq>weekly</changefreq>
       <priority>0.8</priority>${hreflangLinks(en, fr)}
     </url>`,

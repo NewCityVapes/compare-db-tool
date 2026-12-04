@@ -175,7 +175,7 @@ export async function generateComparisonMetadata(
       locale: localeTag(locale).replace("-", "_"),
       images: [
         {
-          url: `${pageUrl}/opengraph-image`,
+          url: `${pageUrl}/og-image`,
           width: 1200,
           height: 630,
           alt: `${vendor1Name} vs ${vendor2Name} comparison`,
@@ -186,7 +186,7 @@ export async function generateComparisonMetadata(
       title,
       description,
       card: "summary_large_image",
-      images: [`${pageUrl}/opengraph-image`],
+      images: [`${pageUrl}/og-image`],
     },
     alternates: {
       canonical: pageUrl,

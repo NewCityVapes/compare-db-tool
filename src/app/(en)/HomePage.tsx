@@ -115,6 +115,21 @@ export async function HomePageContent({ locale }: { locale: Locale }) {
           {dict.home.browseAll}
         </a>
       </div>
+
+      {/* Guide — real indexable content on the homepage, not just search + links */}
+      <section className="max-w-3xl mx-auto mb-16 text-left">
+        <h2
+          className="text-2xl font-bold text-center mb-6"
+          style={{ color: "#2E323B" }}
+        >
+          {dict.home.guideTitle}
+        </h2>
+        {dict.home.guideParagraphs.map((paragraph, i) => (
+          <p key={i} className="text-base leading-relaxed mb-4" style={{ color: "#444" }}>
+            {paragraph}
+          </p>
+        ))}
+      </section>
     </div>
   );
 }

@@ -70,6 +70,12 @@ const fr: Dictionary = {
       "Comparez les vapoteuses jetables côte à côte : bouffées, prix, autonomie de la batterie et plus, pour les meilleures marques disponibles au Canada.",
     searchPlaceholder: "Trouvez une comparaison, ex. STLTH vs Vice...",
     popularComparisons: "Comparaisons populaires",
+    guideTitle: "Comment choisir la bonne vapoteuse jetable",
+    guideParagraphs: [
+      "Chaque comparaison sur cette page est construite à partir des caractéristiques réelles des vapoteuses jetables que nous vendons au Canada : nombre de bouffées, capacité en e-liquide (mL), taille de la batterie, choix de saveurs, prix, et les deux chiffres que la plupart des acheteurs ne voient jamais — le prix par bouffée et le prix par mL. Un appareil moins cher à l'achat peut facilement coûter plus cher sur sa durée de vie, et nos tableaux le montrent en un coup d'œil.",
+      "Chaque face-à-face note les deux appareils sur sept critères. Un nombre plus élevé est préférable pour les bouffées, la capacité, la batterie et les saveurs; un nombre plus bas est préférable pour le prix, le prix par bouffée et le prix par mL. Le badge du gagnant indique la meilleure valeur sur chaque ligne, et le verdict résume le tout — mais le meilleur appareil pour vous dépend des critères qui comptent le plus à vos yeux, alors le tableau complet est toujours affiché, pas seulement le verdict.",
+      "Commencez par les comparaisons populaires ci-dessus, ou parcourez toutes les comparaisons pour trouver votre appareil actuel et voir ce qui le surpasse. Une fois votre gagnant choisi, il est en stock chez New City Vapes, avec livraison gratuite sur les commandes de 100 $ et plus, partout au Canada.",
+    ],
     browseAll: "Voir toutes les comparaisons →",
     noResults: (q: string) => `Aucune comparaison trouvée pour « ${q} ».`,
   },

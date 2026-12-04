@@ -141,7 +141,7 @@ export default function RootLayout({
             CHEMICAL. - HEALTH CANADA
           </div>
           <div className="announcement-bar shipping-bar">
-            FREE SHIPPING ON ORDERS OVER $50
+            FREE SHIPPING ON ORDERS OVER $100
           </div>
         </div>
 

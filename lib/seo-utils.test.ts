@@ -4,6 +4,7 @@ import {
   buildPageTitle,
   buildMetaDescription,
   generateFAQs,
+  buildAtAGlance,
   formatValue,
   sanitizeVerdictHtml,
   type Product,
@@ -204,5 +205,55 @@ describe("sanitizeVerdictHtml", () => {
 
   it("returns an empty string for empty input", () => {
     expect(sanitizeVerdictHtml("")).toBe("");
+  });
+});
+
+describe("buildMetaDescription with product data", () => {
+  it("builds a distinct description from the pair's real numbers", () => {
+    const p1 = makeProduct({ puffCount: 7000, price: 25 });
+    const p2 = makeProduct({ puffCount: 5000, price: 20 });
+    const desc = buildMetaDescription("Vendor A", "Vendor B", "Vendor A", "en", { p1, p2 });
+
+    expect(desc).toContain("7,000 vs 5,000 puffs");
+    expect(desc).toContain("$25.00 vs $20.00");
+    expect(desc).toContain("winner");
+  });
+
+  it("falls back to the template when no data is passed", () => {
+    const desc = buildMetaDescription("Vendor A", "Vendor B");
+    expect(desc).toContain("side-by-side");
+  });
+});
+
+describe("generateFAQs coverage", () => {
+  it("includes price-per-mL and flavours FAQs when the data exists", () => {
+    const p1 = makeProduct({ pricePerML: 1.2, numberOfFlavours: 12 });
+    const p2 = makeProduct({ pricePerML: 1.5, numberOfFlavours: 8 });
+    const result = compareProducts(p1, p2, "Vendor A", "Vendor B");
+    const faqs = generateFAQs(p1, p2, "Vendor A", "Vendor B", result);
+
+    expect(faqs.some((f) => f.question.includes("cheaper per mL"))).toBe(true);
+    expect(faqs.some((f) => f.question.includes("more flavours"))).toBe(true);
+    const availability = faqs.find((f) => f.question.includes("Can I buy"));
+    expect(availability?.answer).toContain("over $100");
+  });
+});
+
+describe("buildAtAGlance", () => {
+  it("summarizes both products' real specs and the score", () => {
+    const p1 = makeProduct({ puffCount: 7000, price: 25 });
+    const p2 = makeProduct({ puffCount: 5000, price: 20 });
+    const result = compareProducts(p1, p2, "Vendor A", "Vendor B");
+    const glance = buildAtAGlance(p1, p2, "Vendor A", "Vendor B", result);
+
+    expect(glance).toContain("7,000 puffs");
+    expect(glance).toContain("5,000 puffs");
+    expect(glance).toContain("$25.00");
+  });
+
+  it("returns an empty string without both products", () => {
+    const p1 = makeProduct();
+    const result = compareProducts(p1, null, "Vendor A", "Vendor B");
+    expect(buildAtAGlance(p1, null, "Vendor A", "Vendor B", result)).toBe("");
   });
 });

@@ -143,18 +143,54 @@ export function buildPageTitle(
   locale: Locale = "en",
 ): string {
   if (locale === "fr") {
-    return `${vendor1} vs ${vendor2} | Comparaison de vapoteuses jetables Canada – New City Vapes`;
+    return `${vendor1} vs ${vendor2} | Comparaison de vapoteuses jetables – New City Vapes`;
   }
-  return `${vendor1} vs ${vendor2} | Disposable Vape Comparison Canada – New City Vapes`;
+  return `${vendor1} vs ${vendor2} Disposable Vape Comparison | New City Vapes`;
 }
 
 // ─── Build meta description ───
+// When the pair's real products are passed in `data`, the description is
+// built from the actual numbers on the page (puff counts, prices, winner)
+// so every one of the ~1,650 pairs gets a distinct, click-worthy
+// description instead of the same template with two names swapped. Without
+// data it falls back to the original template.
 export function buildMetaDescription(
   vendor1: string,
   vendor2: string,
   winner?: string,
   locale: Locale = "en",
+  data?: { p1?: Product | null; p2?: Product | null },
 ): string {
+  const p1 = data?.p1 ?? null;
+  const p2 = data?.p2 ?? null;
+
+  if (p1 && p2) {
+    const numFmt = (n: number) => n.toLocaleString(localeTag(locale));
+    if (locale === "fr") {
+      const specs: string[] = [];
+      if (p1.puffCount && p2.puffCount)
+        specs.push(`${numFmt(p1.puffCount)} contre ${numFmt(p2.puffCount)} bouffées`);
+      if (p1.price && p2.price)
+        specs.push(`${formatCurrency(p1.price, locale)} contre ${formatCurrency(p2.price, locale)}`);
+      const verdict =
+        winner && winner !== "Tie"
+          ? ` Notre comparaison désigne ${winner} comme grand gagnant.`
+          : ` Voyez laquelle l'emporte.`;
+      return `Comparez ${vendor1} et ${vendor2} côte à côte : ${specs.join(", ")}. Prix par bouffée, batterie, capacité et saveurs comparés.${verdict}`;
+    }
+
+    const specs: string[] = [];
+    if (p1.puffCount && p2.puffCount)
+      specs.push(`${numFmt(p1.puffCount)} vs ${numFmt(p2.puffCount)} puffs`);
+    if (p1.price && p2.price)
+      specs.push(`${formatCurrency(p1.price, locale)} vs ${formatCurrency(p2.price, locale)}`);
+    const verdict =
+      winner && winner !== "Tie"
+        ? ` Our comparison picks ${winner} as the overall winner.`
+        : ` See which one comes out ahead.`;
+    return `Compare ${vendor1} vs ${vendor2} disposable vapes side-by-side: ${specs.join(", ")}. Price-per-puff, battery, capacity and flavours compared.${verdict}`;
+  }
+
   if (locale === "fr") {
     const base = `Comparez ${vendor1} vs ${vendor2}, vapoteuses jetables, côte à côte. Découvrez laquelle l'emporte sur le nombre de bouffées, l'autonomie de la batterie, le prix, la capacité en ML, le prix par bouffée et plus encore.`;
     // compareProducts() always returns the literal "Tie" (never localized) as
@@ -288,10 +324,35 @@ export function generateFAQs(
       });
     }
 
+    // Price per ML
+    if (p1?.pricePerML && p2?.pricePerML) {
+      const better = p1.pricePerML < p2.pricePerML ? vendor1 : vendor2;
+      const betterVal = Math.min(p1.pricePerML, p2.pricePerML);
+      const worseVal = Math.max(p1.pricePerML, p2.pricePerML);
+      faqs.push({
+        question: `Quelle vapoteuse jetable coûte le moins cher par ML, ${vendor1} ou ${vendor2} ?`,
+        answer: `${better} coûte le moins cher par ML à ${formatCurrency(betterVal, locale)} CAD par ML, comparativement à ${formatCurrency(worseVal, locale)} CAD par ML.`,
+      });
+    }
+
+    // Flavours
+    if (p1?.numberOfFlavours && p2?.numberOfFlavours) {
+      const more = p1.numberOfFlavours > p2.numberOfFlavours ? vendor1 : vendor2;
+      const moreVal = Math.max(p1.numberOfFlavours, p2.numberOfFlavours);
+      const lessVal = Math.min(p1.numberOfFlavours, p2.numberOfFlavours);
+      faqs.push({
+        question: `Laquelle offre le plus de saveurs, ${vendor1} ou ${vendor2} ?`,
+        answer:
+          p1.numberOfFlavours === p2.numberOfFlavours
+            ? `${vendor1} et ${vendor2} offrent toutes deux ${moreVal} saveurs.`
+            : `${more} offre le plus grand choix avec ${moreVal} saveurs, comparativement à ${lessVal} saveurs.`,
+      });
+    }
+
     // Availability
     faqs.push({
       question: `Puis-je acheter les vapoteuses jetables ${vendor1} et ${vendor2} au Canada ?`,
-      answer: `Oui, ${vendor1} et ${vendor2} sont toutes deux offertes en vente au Canada chez New City Vapes, avec livraison gratuite sur les commandes de 50 $ et plus.`,
+      answer: `Oui, ${vendor1} et ${vendor2} sont toutes deux offertes en vente au Canada chez New City Vapes, avec livraison gratuite sur les commandes de 100 $ et plus.`,
     });
 
     return faqs;
@@ -359,11 +420,86 @@ export function generateFAQs(
     });
   }
 
+  // Price per ML
+  if (p1?.pricePerML && p2?.pricePerML) {
+    const better = p1.pricePerML < p2.pricePerML ? vendor1 : vendor2;
+    const betterVal = Math.min(p1.pricePerML, p2.pricePerML);
+    const worseVal = Math.max(p1.pricePerML, p2.pricePerML);
+    faqs.push({
+      question: `Which disposable vape is cheaper per mL, ${vendor1} or ${vendor2}?`,
+      answer: `${better} is cheaper per mL at $${betterVal.toFixed(2)} CAD per mL, compared to $${worseVal.toFixed(2)} CAD per mL.`,
+    });
+  }
+
+  // Flavours
+  if (p1?.numberOfFlavours && p2?.numberOfFlavours) {
+    const more = p1.numberOfFlavours > p2.numberOfFlavours ? vendor1 : vendor2;
+    const moreVal = Math.max(p1.numberOfFlavours, p2.numberOfFlavours);
+    const lessVal = Math.min(p1.numberOfFlavours, p2.numberOfFlavours);
+    faqs.push({
+      question: `Which has more flavours, ${vendor1} or ${vendor2}?`,
+      answer:
+        p1.numberOfFlavours === p2.numberOfFlavours
+          ? `Both ${vendor1} and ${vendor2} come in ${moreVal} flavours.`
+          : `${more} has the bigger selection with ${moreVal} flavours, compared to ${lessVal} flavours.`,
+    });
+  }
+
   // Availability
   faqs.push({
     question: `Can I buy ${vendor1} and ${vendor2} disposable vapes in Canada?`,
-    answer: `Yes, both ${vendor1} and ${vendor2} disposable vapes are available for purchase in Canada from New City Vapes with free shipping on orders over $50.`,
+    answer: `Yes, both ${vendor1} and ${vendor2} disposable vapes are available for purchase in Canada from New City Vapes with free shipping on orders over $100.`,
   });
 
   return faqs;
+}
+
+// ─── Build an "at a glance" summary paragraph ───
+// Server-rendered near the top of each comparison page: two or three
+// sentences built entirely from the pair's real specs and score, so the
+// page carries unique, readable prose above the table instead of opening
+// with pure interface chrome. Returns "" when there isn't enough data.
+export function buildAtAGlance(
+  p1: Product | null,
+  p2: Product | null,
+  vendor1: string,
+  vendor2: string,
+  result: ComparisonResult,
+  locale: Locale = "en",
+): string {
+  if (!p1 || !p2) return "";
+  const numFmt = (n: number) => n.toLocaleString(localeTag(locale));
+
+  const specSentence = (p: Product, name: string): string | null => {
+    const bits: string[] = [];
+    if (p.puffCount) bits.push(`${numFmt(p.puffCount)} ${locale === "fr" ? "bouffées" : "puffs"}`);
+    if (p.ml) bits.push(`${p.ml} mL`);
+    if (p.battery) bits.push(`${p.battery} mAh`);
+    if (p.price) bits.push(formatCurrency(p.price, locale));
+    if (bits.length === 0) return null;
+    return `${name} — ${bits.join(", ")}`;
+  };
+
+  const s1 = specSentence(p1, vendor1);
+  const s2 = specSentence(p2, vendor2);
+  if (!s1 || !s2) return "";
+
+  const hi = Math.max(result.leftScore, result.rightScore);
+  const lo = Math.min(result.leftScore, result.rightScore);
+
+  if (locale === "fr") {
+    const head = `En résumé : ${s1}; ${s2}.`;
+    const tail =
+      result.winner !== "tie"
+        ? ` Sur l'ensemble des ${result.breakdown.length} critères comparés, ${result.winnerName} l'emporte ${hi} à ${lo}.`
+        : ` Sur l'ensemble des ${result.breakdown.length} critères comparés, les deux appareils sont à égalité ${hi} à ${lo} — le choix dépend des critères qui comptent le plus pour vous.`;
+    return head + tail;
+  }
+
+  const head = `At a glance: ${s1}; ${s2}.`;
+  const tail =
+    result.winner !== "tie"
+      ? ` Across the ${result.breakdown.length} specs compared, ${result.winnerName} comes out ahead ${hi}–${lo}.`
+      : ` Across the ${result.breakdown.length} specs compared, the two are tied ${hi}–${lo} — the better pick depends on which specs matter most to you.`;
+  return head + tail;
 }

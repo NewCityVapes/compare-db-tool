@@ -1,26 +1,35 @@
 import { ImageResponse } from "next/og";
-import { parseCompareSlug } from "../../../../../lib/slug";
-import { formatVendorName } from "../../../../../lib/seo-utils";
+import { parseCompareSlug } from "./slug";
+import { formatVendorName } from "./seo-utils";
+import type { Locale } from "./i18n/locale";
 
-// Image sociale par comparaison, générée à partir du slug (version
-// française de src/app/(en)/compare/[slug]/opengraph-image.tsx).
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
-export const alt = "Comparaison de vapoteuses jetables — New City Vapes";
-
-export default async function Image({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
+// Shared renderer for the per-comparison social image, served by the
+// og-image route handlers under each locale's compare/[slug] segment.
+// (The opengraph-image file convention was unreliable inside the (en)
+// route group — it 404'd in production while the FR twin worked — so the
+// image is served from an explicit route instead, and page metadata
+// points at that route's URL.)
+export function comparisonOgImage(slug: string, locale: Locale) {
   const parsed = parseCompareSlug(decodeURIComponent(slug));
   const name1 = parsed
     ? formatVendorName(parsed.vendor1Slug).toUpperCase()
-    : "VAPOTEUSES JETABLES";
+    : locale === "fr"
+      ? "VAPOTEUSES JETABLES"
+      : "DISPOSABLE VAPES";
   const name2 = parsed
     ? formatVendorName(parsed.vendor2Slug).toUpperCase()
-    : "COMPARÉES";
+    : locale === "fr"
+      ? "COMPARÉES"
+      : "COMPARED";
+
+  const heading =
+    locale === "fr"
+      ? "COMPARAISON DE VAPOTEUSES JETABLES"
+      : "DISPOSABLE VAPE COMPARISON";
+  const sub =
+    locale === "fr"
+      ? "Prix · Bouffées · Batterie · Prix par bouffée — New City Vapes"
+      : "Price · Puffs · Battery · Price-per-Puff — New City Vapes";
 
   return new ImageResponse(
     (
@@ -95,13 +104,13 @@ export default async function Image({
             letterSpacing: "2px",
           }}
         >
-          COMPARAISON DE VAPOTEUSES JETABLES
+          {heading}
         </div>
         <div style={{ marginTop: "10px", color: "#B8BCC4", fontSize: "24px" }}>
-          Prix · Bouffées · Batterie · Prix par bouffée — New City Vapes
+          {sub}
         </div>
       </div>
     ),
-    { ...size },
+    { width: 1200, height: 630 },
   );
 }
